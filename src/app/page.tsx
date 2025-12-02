@@ -1,65 +1,101 @@
-import Image from "next/image";
+'use client';
+
+import { gsap } from 'gsap';
+import { TextPlugin } from 'gsap/TextPlugin';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { useEffect, useRef, useState } from 'react';
+
+gsap.registerPlugin(TextPlugin);
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+	const containerRef = useRef(null);
+	const textRef = useRef(null);
+	const paragraphRef = useRef(null);
+	const linksRef = useRef(null);
+	const [selectedMode, setSelectedMode] = useState('dark');
+	const { theme, setTheme } = useTheme();
+
+	useEffect(() => {
+		const tl = gsap.timeline();
+
+		tl.from(containerRef.current, {
+			duration: 1.5,
+			opacity: 0,
+			ease: 'power2.in',
+		})
+			.to(textRef.current, {
+				duration: 1,
+				text: 'Delta Team',
+				ease: 'power2.out',
+				stagger: 0.3,
+				y: 0,
+			})
+			.to([paragraphRef.current, linksRef.current], {
+				duration: 1,
+				opacity: 1,
+				y: 0,
+				stagger: 0.3,
+				ease: 'power2.out',
+			});
+	}, []);
+
+	const handMode = () => {
+		const html = document.getElementsByTagName('html');
+		const currentMode = html[0].className;
+		const modeBtn = document.getElementById('btn-mode');
+
+		if (currentMode === 'dark') {
+			html[0].className = 'light';
+			setSelectedMode('light');
+			setTheme('light');
+		} else {
+			html[0].className = 'dark';
+			setSelectedMode('dark');
+			setTheme('dark');
+		}
+	};
+
+	return (
+		<div ref={containerRef} className='flex min-h-screen flex-col items-center justify-center'>
+			<button
+				id='btn-mode'
+				className='text-veryDarkBlueText bg-transparent hover:bg-transparent text-detail
+       dark:bg-darkBlueElements dark:text-whiteText hover:opacity-80'
+				onClick={handMode}
+			>
+				{selectedMode === 'dark' ? (
+					<span className='flex flex-row items-center gap-3'>
+						<Sun />
+						Light Mode
+					</span>
+				) : (
+					<span id='sunIcon' className='flex flex-row items-center gap-3'>
+						<Moon />
+						Dark Mode
+					</span>
+				)}
+			</button>
+			<h1 ref={textRef} className='text-6xl font-bold'></h1>
+			<div className='mt-8 text-center'>
+				<p ref={paragraphRef} className='opacity-0 translate-y-4 max-w-md text-lg leading-8'>
+					I'm building Delta Team to solve Bussines problems.
+				</p>
+				<div ref={linksRef} className='opacity-0 translate-y-4 mt-4 space-x-4'>
+					<a
+						href='#'
+						className='text-lg font-medium hover:underline text-blue-600 dark:text-blue-400'
+					>
+						Blog
+					</a>
+					<a
+						href='#'
+						className='text-lg font-medium hover:underline text-blue-600 dark:text-blue-400'
+					>
+						Projects
+					</a>
+				</div>
+			</div>
+		</div>
+	);
 }
